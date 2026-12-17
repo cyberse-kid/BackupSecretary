@@ -4,6 +4,15 @@
     <string name="username">Usuario</string>
     <string name="password">Contraseña</string>
     <string name="login">Iniciar sesión</string>
+    <string name="change_password">Cambiar contraseña</string>
+    <string name="current_password">Contraseña actual</string>
+    <string name="new_password">Nueva contraseña</string>
+    <string name="confirm_password">Confirmar nueva contraseña</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="password_updated">Contraseña actualizada</string>
+    <string name="password_error">No se pudo cambiar la contraseña</string>
+    <string name="password_not_available">Función no disponible aún en el servidor</string>
     <string name="logout">Cerrar sesión</string>
 
     <string name="backend_status">Estado del backend</string>
@@ -19,6 +28,20 @@
     <string name="last_check_fmt">Último chequeo: %1$s</string>
     <string name="never_checked">Último chequeo: —</string>
 
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="dashboard_unavailable">Dashboard no disponible</string>
+    <string name="days_7">7 días</string>
+    <string name="days_30">30 días</string>
+    <string name="days_90">90 días</string>
+    <string name="kpi_messages">Mensajes</string>
+    <string name="kpi_conversations">Conversaciones</string>
+    <string name="kpi_leads">Leads</string>
+    <string name="kpi_conversion">Conversión</string>
+    <string name="kpi_calls">Llamadas pedidas</string>
+    <string name="kpi_handoffs">Derivados a humano</string>
+    <string name="kpi_paused">Bots pausados</string>
+    <string name="chart_title">Actividad por día</string>
+    <string name="status_title">Leads por estado</string>
     <string name="tab_leads">Leads</string>
     <string name="tab_contacts">Contactos</string>
     <string name="empty_leads">Sin leads aún. Cuando el bot capture uno aparecerá aquí.</string>

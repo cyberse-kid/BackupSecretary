@@ -22,8 +22,20 @@ interface ApiService {
         @Body request: DeviceTokenRequest
     ): Response<Unit>
 
+    @POST("api/auth/change-password/")
+    suspend fun changePassword(
+        @Header("Authorization") token: String,
+        @Body request: ChangePasswordRequest
+    ): Response<DetailResponse>
+
     @GET("api/health/")
     suspend fun getHealth(): Response<Health>
+
+    @GET("api/dashboard/")
+    suspend fun getDashboard(
+        @Header("Authorization") token: String,
+        @Query("days") days: Int = 30
+    ): Response<Dashboard>
 
     @GET("api/leads/")
     suspend fun getLeads(

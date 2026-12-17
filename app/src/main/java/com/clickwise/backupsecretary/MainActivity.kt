@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.widget.GridLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -18,7 +19,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.clickwise.backupsecretary.databinding.ActivityMainBinding
+import com.clickwise.backupsecretary.databinding.DialogChangePasswordBinding
+import com.clickwise.backupsecretary.databinding.ItemKpiBinding
+import com.clickwise.backupsecretary.databinding.ItemStatusBarBinding
+import com.clickwise.backupsecretary.model.ChangePasswordRequest
 import com.clickwise.backupsecretary.model.Contact
+import com.clickwise.backupsecretary.model.DetailResponse
+import com.clickwise.backupsecretary.model.Dashboard
 import com.clickwise.backupsecretary.model.Lead
 import com.clickwise.backupsecretary.model.LeadStatusRequest
 import com.clickwise.backupsecretary.network.RetrofitClient
@@ -26,12 +33,20 @@ import com.clickwise.backupsecretary.ui.ContactsAdapter
 import com.clickwise.backupsecretary.ui.LEAD_STATUSES
 import com.clickwise.backupsecretary.ui.LeadsAdapter
 import com.clickwise.backupsecretary.ui.contactControlRequest
+import com.clickwise.backupsecretary.ui.validatePasswordChange
+import com.google.gson.Gson
+import com.clickwise.backupsecretary.ui.conversionText
+import com.clickwise.backupsecretary.ui.normalizeDaily
+import com.clickwise.backupsecretary.ui.planLabel
+import com.clickwise.backupsecretary.ui.statusCounts
 import com.clickwise.backupsecretary.ui.leadStatusLabel
 import com.clickwise.backupsecretary.ui.sortContacts
 import com.clickwise.backupsecretary.util.TokenManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -44,15 +59,20 @@ class MainActivity : AppCompatActivity() {
         const val PAGE_SIZE = 20
         const val HEALTH_EVERY_MS = 30_000L
         const val HEALTH_TIMEOUT_MS = 10_000L
-        const val LEADS = 0
-        const val CONTACTS = 1
+        const val DASHBOARD = 0
+        const val LEADS = 1
+        const val CONTACTS = 2
     }
 
     private lateinit var binding: ActivityMainBinding
     private val leadsAdapter = LeadsAdapter { showStatusDialog(it) }
     private val contactsAdapter = ContactsAdapter { toggleBot(it) }
 
-    private var tab = LEADS
+    private var tab = DASHBOARD
+    private var dashboard: Dashboard? = null
+    private var dashDays = 30
+    private var dashFailed = false
+    private var dashJob: Job? = null
     private val leads = mutableListOf<Lead>()
     private var leadsPage = 0
     private var leadsMore = false
@@ -87,10 +107,24 @@ class MainActivity : AppCompatActivity() {
             }
         })
         binding.swipeRefresh.setOnRefreshListener { reload() }
+        // El hijo de SwipeRefresh es un FrameLayout: hay que indicarle cuál lista está activa
+        binding.swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            if (tab == DASHBOARD) binding.scrollDashboard.canScrollVertically(-1)
+            else binding.rvItems.canScrollVertically(-1)
+        }
+        binding.toggleDays.addOnButtonCheckedListener { _, id, checked ->
+            if (!checked) return@addOnButtonCheckedListener
+            val days = when (id) { R.id.btnDays7 -> 7; R.id.btnDays90 -> 90; else -> 30 }
+            if (days != dashDays) {
+                dashDays = days
+                loadDashboard()
+            }
+        }
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(t: TabLayout.Tab) {
                 tab = t.position
-                binding.rvItems.adapter = if (tab == LEADS) leadsAdapter else contactsAdapter
+                binding.rvItems.adapter = if (tab == CONTACTS) contactsAdapter else leadsAdapter
+                if (tab == LEADS && !leadsLoaded && !leadsLoading) loadLeads(reset = true)
                 if (tab == CONTACTS && !contactsLoaded && !contactsLoading) loadContacts()
                 render()
             }
@@ -114,7 +148,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
-        loadLeads(reset = true)
+        loadDashboard()
     }
 
     override fun onResume() {
@@ -134,7 +168,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun reload() {
-        if (tab == LEADS) loadLeads(reset = true) else loadContacts()
+        when (tab) {
+            DASHBOARD -> loadDashboard()
+            LEADS -> loadLeads(reset = true)
+            else -> loadContacts()
+        }
     }
 
     // ---------- Estado del backend ----------
@@ -175,6 +213,76 @@ class MainActivity : AppCompatActivity() {
             else -> R.string.db_error
         }
     )
+
+    // ---------- Dashboard ----------
+
+    private fun loadDashboard() {
+        dashJob?.cancel() // un cambio de rango cancela la carga anterior
+        dashJob = lifecycleScope.launch {
+            try {
+                val bearer = bearer() ?: return@launch
+                val r = RetrofitClient.api.getDashboard(bearer, dashDays)
+                val body = r.body()
+                if (r.isSuccessful && body != null) {
+                    dashboard = body
+                    dashFailed = false
+                } else {
+                    onLoadError(r.code(), dashboard != null) { dashFailed = true }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                onLoadError(null, dashboard != null) { dashFailed = true }
+            }
+            binding.swipeRefresh.isRefreshing = false
+            renderDashboard()
+            render()
+        }
+    }
+
+    private fun renderDashboard() {
+        val d = dashboard
+        val shown = if (d == null) View.GONE else View.VISIBLE
+        binding.tvPlan.visibility = shown
+        binding.cardChart.visibility = shown
+        binding.cardStatus.visibility = shown
+        binding.gridKpis.removeAllViews()
+        binding.listStatus.removeAllViews()
+        if (d == null) return
+
+        binding.tvPlan.text = planLabel(d.plan)
+        val t = d.totals
+        listOf(
+            R.string.kpi_messages to t.messages.toString(),
+            R.string.kpi_conversations to t.conversations.toString(),
+            R.string.kpi_leads to t.leads.toString(),
+            R.string.kpi_conversion to conversionText(t.conversion_rate),
+            R.string.kpi_calls to t.calls_requested.toString(),
+            R.string.kpi_handoffs to t.handoffs.toString(),
+            R.string.kpi_paused to t.paused_now.toString()
+        ).forEach { (label, value) ->
+            val k = ItemKpiBinding.inflate(layoutInflater, binding.gridKpis, false)
+            k.tvLabel.setText(label)
+            k.tvValue.text = value
+            // Columna con peso igual para que ambas tarjetas midan lo mismo
+            k.root.layoutParams = GridLayout.LayoutParams(
+                GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            ).apply { width = 0; (4 * resources.displayMetrics.density).toInt().let { setMargins(it, it, it, it) } }
+            binding.gridKpis.addView(k.root)
+        }
+
+        binding.barChart.setData(normalizeDaily(d.daily, d.days))
+
+        val counts = statusCounts(d.leads_by_status)
+        val max = maxOf(1, counts.maxOf { it.second })
+        counts.forEach { (status, n) ->
+            val b = ItemStatusBarBinding.inflate(layoutInflater, binding.listStatus, false)
+            b.tvName.text = leadStatusLabel(status)
+            b.tvCount.text = n.toString()
+            b.progress.progress = n * 100 / max
+            binding.listStatus.addView(b.root)
+        }
+    }
 
     // ---------- Leads ----------
 
@@ -319,6 +427,15 @@ class MainActivity : AppCompatActivity() {
 
     // Texto de estado vacío / error de la pestaña actual
     private fun render() {
+        val isDash = tab == DASHBOARD
+        binding.scrollDashboard.visibility = if (isDash) View.VISIBLE else View.GONE
+        binding.rvItems.visibility = if (isDash) View.GONE else View.VISIBLE
+        if (isDash) {
+            val unavailable = dashboard == null && dashFailed
+            binding.tvEmptyState.visibility = if (unavailable) View.VISIBLE else View.GONE
+            if (unavailable) binding.tvEmptyState.setText(R.string.dashboard_unavailable)
+            return
+        }
         val isLeads = tab == LEADS
         val empty = if (isLeads) leads.isEmpty() else contacts.isEmpty()
         val loaded = if (isLeads) leadsLoaded else contactsLoaded
@@ -348,7 +465,57 @@ class MainActivity : AppCompatActivity() {
                 }
                 true
             }
+            R.id.action_change_password -> {
+                showChangePasswordDialog()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    // ---------- Cambiar contraseña ----------
+
+    private fun showChangePasswordDialog() {
+        val b = DialogChangePasswordBinding.inflate(layoutInflater)
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.change_password)
+            .setView(b.root)
+            .setPositiveButton(R.string.save, null) // click propio abajo: no cerrar si hay error
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+        val save = dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+        save.setOnClickListener {
+            val current = b.etCurrent.text.toString()
+            val new = b.etNew.text.toString()
+            val e = validatePasswordChange(current, new, b.etConfirm.text.toString())
+            b.tilCurrent.error = e.current
+            b.tilNew.error = e.new
+            b.tilConfirm.error = e.confirm
+            if (!e.ok) return@setOnClickListener
+            save.isEnabled = false
+            lifecycleScope.launch {
+                try {
+                    val bearer = bearer() ?: return@launch
+                    val r = RetrofitClient.api.changePassword(bearer, ChangePasswordRequest(current, new))
+                    if (r.isSuccessful) {
+                        dialog.dismiss()
+                        Snackbar.make(binding.root, R.string.password_updated, Snackbar.LENGTH_LONG).show()
+                    } else if (r.code() == 404) {
+                        b.tilCurrent.error = getString(R.string.password_not_available)
+                    } else {
+                        val detail = try {
+                            Gson().fromJson(r.errorBody()?.string(), DetailResponse::class.java)?.detail
+                        } catch (_: Exception) { null }
+                        b.tilCurrent.error = detail ?: getString(R.string.password_error)
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    b.tilCurrent.error = getString(R.string.password_error)
+                } finally {
+                    save.isEnabled = true
+                }
+            }
         }
     }
 }

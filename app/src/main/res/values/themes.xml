@@ -42,6 +42,16 @@
         <item name="android:textSize">12sp</item>
     </style>
 
+    <style name="Widget.App.TextInput" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">16dp</item>
+        <item name="boxCornerRadiusTopEnd">16dp</item>
+        <item name="boxCornerRadiusBottomStart">16dp</item>
+        <item name="boxCornerRadiusBottomEnd">16dp</item>
+        <item name="boxStrokeColor">@color/accent</item>
+        <item name="hintTextColor">@color/accent</item>
+        <item name="endIconTint">@color/text_secondary</item>
+    </style>
+
     <style name="Widget.App.Tabs" parent="Widget.MaterialComponents.TabLayout">
         <item name="android:background">@android:color/transparent</item>
         <item name="tabTextColor">@color/text_secondary</item>

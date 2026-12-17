@@ -88,3 +88,35 @@ data class LeadStatusResponse(
     val status: String,
     val interaction_id: String
 )
+
+// GET api/dashboard/?days=N
+data class Dashboard(
+    val days: Int,
+    val plan: String,
+    val totals: DashboardTotals,
+    val leads_by_status: Map<String, Int>,
+    val daily: List<DailyPoint>
+)
+
+data class DashboardTotals(
+    val messages: Int,
+    val conversations: Int,
+    val leads: Int,
+    val calls_requested: Int,
+    val handoffs: Int,
+    val paused_now: Int,
+    val conversion_rate: Double // 0..1
+)
+
+data class DailyPoint(
+    val date: String, // YYYY-MM-DD
+    val messages: Int,
+    val leads: Int
+)
+
+data class ChangePasswordRequest(
+    val current_password: String,
+    val new_password: String
+)
+
+data class DetailResponse(val detail: String?)
