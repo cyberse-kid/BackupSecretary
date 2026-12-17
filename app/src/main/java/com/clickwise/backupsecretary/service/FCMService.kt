@@ -10,6 +10,12 @@ import com.clickwise.backupsecretary.MainActivity
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 import android.util.Log
+import com.clickwise.backupsecretary.model.DeviceTokenRequest
+import com.clickwise.backupsecretary.network.RetrofitClient
+import com.clickwise.backupsecretary.util.TokenManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class FCMService : FirebaseMessagingService() {
 
@@ -22,6 +28,18 @@ class FCMService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         super.onNewToken(token)
         Log.d(TAG, "Nuevo token FCM: $token")
+        // Solo si hay sesión; los errores se ignoran (se registrará en el próximo login)
+        val appContext = applicationContext
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                val access = TokenManager.getAccessToken(appContext) ?: return@launch
+                RetrofitClient.api.registerDevice(
+                    TokenManager.bearerToken(access), DeviceTokenRequest(token)
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "No se pudo registrar el token FCM", e)
+            }
+        }
     }
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {

@@ -11,17 +11,19 @@ interface ApiService {
         @Body request: LoginRequest
     ): Response<LoginResponse>
 
+    @POST("api/auth/token/refresh/")
+    suspend fun refreshToken(
+        @Body request: RefreshRequest
+    ): Response<RefreshResponse>
+
     @POST("api/auth/register-device/")
     suspend fun registerDevice(
         @Header("Authorization") token: String,
         @Body request: DeviceTokenRequest
     ): Response<Unit>
 
-    @POST("api/whatsapp/message/")
-    suspend fun sendMessage(
-        @Header("Authorization") token: String,
-        @Body request: WhatsAppMessageRequest
-    ): Response<WhatsAppMessageResponse>
+    @GET("api/health/")
+    suspend fun getHealth(): Response<Health>
 
     @GET("api/leads/")
     suspend fun getLeads(
@@ -34,5 +36,22 @@ interface ApiService {
         @Header("Authorization") token: String,
         @Path("id") interactionId: String,
         @Body request: LeadStatusRequest
-    ): Response<Unit>
+    ): Response<LeadStatusResponse>
+
+    @GET("api/contacts/")
+    suspend fun getContacts(
+        @Header("Authorization") token: String
+    ): Response<ContactListResponse>
+
+    @POST("api/contacts/pause/")
+    suspend fun pauseContact(
+        @Header("Authorization") token: String,
+        @Body request: ContactControlRequest
+    ): Response<ContactControlResponse>
+
+    @POST("api/contacts/resume/")
+    suspend fun resumeContact(
+        @Header("Authorization") token: String,
+        @Body request: ContactControlRequest
+    ): Response<ContactControlResponse>
 }

@@ -1,7 +1,38 @@
 <resources>
     <string name="app_name">BackupSecretary</string>
+    <string name="login_subtitle">Monitoreo del bot de WhatsApp</string>
+    <string name="username">Usuario</string>
+    <string name="password">Contraseña</string>
+    <string name="login">Iniciar sesión</string>
+    <string name="logout">Cerrar sesión</string>
 
-    <string name="accessibility_service_description">
-        Permite que Backup Secretary detecte mensajes de WhatsApp y responda automáticamente.
-    </string>
+    <string name="backend_status">Estado del backend</string>
+    <string name="health_checking">Revisando…</string>
+    <string name="health_ok">Funcionando</string>
+    <string name="health_problems">Con problemas</string>
+    <string name="health_no_response">Sin respuesta</string>
+    <string name="postgres_fmt">Postgres: %1$s</string>
+    <string name="mongo_fmt">MongoDB: %1$s</string>
+    <string name="db_ok">ok</string>
+    <string name="db_error">error</string>
+    <string name="db_unknown">sin datos</string>
+    <string name="last_check_fmt">Último chequeo: %1$s</string>
+    <string name="never_checked">Último chequeo: —</string>
+
+    <string name="tab_leads">Leads</string>
+    <string name="tab_contacts">Contactos</string>
+    <string name="empty_leads">Sin leads aún. Cuando el bot capture uno aparecerá aquí.</string>
+    <string name="empty_contacts">Sin contactos aún.</string>
+    <string name="error_load">No se pudo cargar la lista. Desliza para reintentar.</string>
+    <string name="error_action">No se pudo completar la acción</string>
+    <string name="error_no_contact_id">Este contacto no tiene teléfono ni nombre</string>
+    <string name="change_status">Cambiar estado</string>
+    <string name="lead_tag">Lead</string>
+    <string name="no_message">(sin mensajes)</string>
+    <string name="pause_bot">Pausar bot</string>
+    <string name="resume_bot">Reanudar bot</string>
+    <plurals name="message_count">
+        <item quantity="one">%d mensaje</item>
+        <item quantity="other">%d mensajes</item>
+    </plurals>
 </resources>
