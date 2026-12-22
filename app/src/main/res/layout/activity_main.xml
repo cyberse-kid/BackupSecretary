@@ -8,9 +8,11 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <!-- Android 15 dibuja bajo las barras del sistema: el contenido las respeta y el cielo no -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:fitsSystemWindows="true"
         android:orientation="vertical">
 
         <com.google.android.material.appbar.MaterialToolbar
@@ -190,12 +192,6 @@
                                     android:visibility="gone" />
                             </LinearLayout>
 
-                            <GridLayout
-                                android:id="@+id/gridKpis"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:columnCount="2" />
-
                             <LinearLayout
                                 android:id="@+id/cardChart"
                                 android:layout_width="match_parent"
@@ -257,6 +253,12 @@
                                     android:layout_height="180dp"
                                     android:layout_marginTop="10dp" />
                             </LinearLayout>
+
+                            <GridLayout
+                                android:id="@+id/gridKpis"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:columnCount="2" />
 
                             <LinearLayout
                                 android:id="@+id/cardStatus"
