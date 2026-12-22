@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="match_parent">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <com.google.android.material.button.MaterialButtonToggleGroup android:id="@+id/toggleDays" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="4dp" app:checkedButton="@id/btnAgent30" app:selectionRequired="true" app:singleSelection="true">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAgent7" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_7"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAgent30" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_30"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnAgent90" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_90"/>
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+            <GridLayout android:id="@+id/gridAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2"/>
+            <TextView android:id="@+id/tvAgentState" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="14sp" android:gravity="center" android:padding="24dp" android:text="@string/health_checking"/>
+            <LinearLayout android:id="@+id/listAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

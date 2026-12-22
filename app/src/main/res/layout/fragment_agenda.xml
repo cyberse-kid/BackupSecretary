@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/refresh" android:layout_width="match_parent" android:layout_height="match_parent">
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:padding="8dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnPrev" style="@style/Widget.App.Button.Outlined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="‹" android:contentDescription="@string/previous_month" android:minWidth="48dp" android:textSize="18sp"/>
+                <TextView android:id="@+id/tvMonth" android:layout_width="0dp" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="18sp" android:layout_weight="1" android:textStyle="bold" android:gravity="center"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnNext" style="@style/Widget.App.Button.Outlined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:contentDescription="@string/next_month" android:minWidth="48dp" android:textSize="18sp"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnToday" style="@style/Widget.App.Button.Outlined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/today" android:layout_marginStart="8dp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnNew" style="@style/Widget.App.Button" android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/new_appointment" android:layout_weight="1"/>
+                <com.google.android.material.button.MaterialButton android:id="@+id/btnSettings" style="@style/Widget.App.Button.Outlined" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/agenda_hours" android:layout_marginStart="8dp"/>
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_margin="4dp" android:padding="8dp" android:background="@drawable/bg_card">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Lun" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Mar" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Mié" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Jue" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Vie" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Sáb" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Dom" android:textColor="@color/text_secondary" android:textSize="12sp" android:importantForAccessibility="no"/>
+                </LinearLayout>
+                <GridLayout android:id="@+id/gridDays" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:columnCount="7"/>
+            </LinearLayout>
+            <TextView android:id="@+id/tvDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textSize="16sp" android:layout_margin="8dp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tvEmptyDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="14sp" android:layout_marginHorizontal="8dp" android:text="@string/empty_day"/>
+            <LinearLayout android:id="@+id/listDay" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

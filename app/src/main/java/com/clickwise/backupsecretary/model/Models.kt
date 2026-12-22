@@ -120,3 +120,64 @@ data class ChangePasswordRequest(
 )
 
 data class DetailResponse(val detail: String?)
+
+
+// GET api/agent/activity/?days=N&kind=K
+data class AgentActivity(
+    val counts: Map<String, Int>,
+    val results: List<AgentItem>
+)
+
+data class AgentItem(
+    val id: String,
+    val sender_name: String?,
+    val sender_phone: String?,
+    val message: String?,
+    val reply: String?,
+    val created_at: String,
+    val actions: List<AgentAction>
+)
+
+data class AgentAction(
+    val kind: String,
+    val arguments: Map<String, Any?>
+)
+
+// starts_at y ends_at llegan en hora de Chile con su desfase: fecha y hora se leen directo del texto
+data class Appointment(
+    val id: String,
+    val starts_at: String,
+    val ends_at: String,
+    val kind: String,
+    val status: String,
+    val contact_name: String?,
+    val contact_phone: String?,
+    val reason: String?,
+    val source: String?
+)
+
+data class AppointmentListResponse(val results: List<Appointment>)
+
+// starts_at sin zona ("2026-12-24T16:00"): el backend lo toma como hora de Chile
+data class NewAppointment(
+    val starts_at: String,
+    val kind: String,
+    val contact_name: String,
+    val contact_phone: String,
+    val reason: String
+)
+
+// Gson omite los nulos: solo viaja lo que cambia
+data class AppointmentChange(
+    val starts_at: String? = null,
+    val status: String? = null
+)
+
+data class AgendaSettings(
+    val enabled: Boolean,
+    val days: List<Int>, // 1 = lunes … 7 = domingo
+    val start: String,
+    val end: String,
+    val duration: Int,
+    val reminder_minutes: Int
+)

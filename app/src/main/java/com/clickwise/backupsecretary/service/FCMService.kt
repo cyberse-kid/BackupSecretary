@@ -22,7 +22,7 @@ class FCMService : FirebaseMessagingService() {
     companion object {
         private const val TAG = "FCMService"
         private const val CHANNEL_ID = "backup_secretary_leads"
-        private const val CHANNEL_NAME = "Nuevos Leads"
+        private const val CHANNEL_NAME = "Leads y citas"
     }
 
     override fun onNewToken(token: String) {
@@ -44,7 +44,7 @@ class FCMService : FirebaseMessagingService() {
 
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        val title = remoteMessage.notification?.title ?: "Nuevo Lead"
+        val title = remoteMessage.notification?.title ?: "Backup Secretary"
         val body  = remoteMessage.notification?.body  ?: ""
         showNotification(title, body, remoteMessage.data)
     }
@@ -55,7 +55,7 @@ class FCMService : FirebaseMessagingService() {
         val channel = NotificationChannel(
             CHANNEL_ID, CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = "Notificaciones de nuevos leads"
+            description = "Leads nuevos, citas y recordatorios"
             enableVibration(true)
         }
         manager.createNotificationChannel(channel)
@@ -63,6 +63,7 @@ class FCMService : FirebaseMessagingService() {
         val intent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             data["interaction_id"]?.let { putExtra("interaction_id", it) }
+            data["type"]?.let { putExtra("type", it) }
         }
 
         val pendingIntent = PendingIntent.getActivity(

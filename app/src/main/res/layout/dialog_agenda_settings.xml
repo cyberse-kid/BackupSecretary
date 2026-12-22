@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="24dp" android:paddingTop="8dp">
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swEnabled" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/agent_can_book"/>
+        <GridLayout android:id="@+id/gridWeek" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="4"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnStart" style="@style/Widget.App.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnEnd" style="@style/Widget.App.Button.Outlined" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"/>
+        </LinearLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.App.TextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/duration_minutes">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etDuration" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="300"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.App.TextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/reminder_minutes">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/etReminder" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="300"/>
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
+</ScrollView>

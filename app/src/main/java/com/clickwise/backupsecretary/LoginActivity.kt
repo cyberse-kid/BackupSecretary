@@ -89,7 +89,8 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun goToMain() {
-        startActivity(Intent(this, MainActivity::class.java))
+        // Con la app cerrada, Android abre esta pantalla con los datos del aviso: se los pasa a la principal
+        startActivity(Intent(this, MainActivity::class.java).putExtra("type", intent.getStringExtra("type")))
         finish()
     }
 

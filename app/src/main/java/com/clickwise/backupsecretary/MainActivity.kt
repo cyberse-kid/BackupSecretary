@@ -29,6 +29,8 @@ import com.clickwise.backupsecretary.model.Dashboard
 import com.clickwise.backupsecretary.model.Lead
 import com.clickwise.backupsecretary.model.LeadStatusRequest
 import com.clickwise.backupsecretary.network.RetrofitClient
+import com.clickwise.backupsecretary.ui.AgendaFragment
+import com.clickwise.backupsecretary.ui.AgentFragment
 import com.clickwise.backupsecretary.ui.ContactsAdapter
 import com.clickwise.backupsecretary.ui.LEAD_STATUSES
 import com.clickwise.backupsecretary.ui.LeadsAdapter
@@ -50,6 +52,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import retrofit2.Response
 import java.text.DateFormat
 import java.util.Date
 
@@ -60,8 +63,10 @@ class MainActivity : AppCompatActivity() {
         const val HEALTH_EVERY_MS = 30_000L
         const val HEALTH_TIMEOUT_MS = 10_000L
         const val DASHBOARD = 0
-        const val LEADS = 1
-        const val CONTACTS = 2
+        const val AGENDA = 1
+        const val AGENT = 2
+        const val LEADS = 3
+        const val CONTACTS = 4
     }
 
     private lateinit var binding: ActivityMainBinding
@@ -124,6 +129,12 @@ class MainActivity : AppCompatActivity() {
             override fun onTabSelected(t: TabLayout.Tab) {
                 tab = t.position
                 binding.rvItems.adapter = if (tab == CONTACTS) contactsAdapter else leadsAdapter
+                val screen = when (tab) {
+                    AGENDA -> AgendaFragment()
+                    AGENT -> AgentFragment()
+                    else -> null
+                }
+                if (screen != null) supportFragmentManager.beginTransaction().replace(R.id.screen, screen).commit()
                 if (tab == LEADS && !leadsLoaded && !leadsLoading) loadLeads(reset = true)
                 if (tab == CONTACTS && !contactsLoaded && !contactsLoading) loadContacts()
                 render()
@@ -131,6 +142,10 @@ class MainActivity : AppCompatActivity() {
             override fun onTabUnselected(t: TabLayout.Tab) {}
             override fun onTabReselected(t: TabLayout.Tab) {}
         })
+        // Al tocar un aviso de cita se abre la agenda; si no, la pestaña que estaba antes de girar la pantalla
+        val start = savedInstanceState?.getInt("tab")
+            ?: if (intent.getStringExtra("type")?.contains("appointment") == true) AGENDA else DASHBOARD
+        binding.tabs.getTabAt(start)?.select()
 
         if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -151,13 +166,18 @@ class MainActivity : AppCompatActivity() {
         loadDashboard()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("tab", tab)
+    }
+
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch { bearer() }
     }
 
     /** Bearer del access token; sin token manda al login y devuelve null. */
-    private suspend fun bearer(): String? {
+    suspend fun bearer(): String? {
         val t = TokenManager.getAccessToken(applicationContext)
         if (t.isNullOrEmpty()) {
             startActivity(Intent(this, LoginActivity::class.java))
@@ -166,6 +186,11 @@ class MainActivity : AppCompatActivity() {
         }
         return TokenManager.bearerToken(t)
     }
+
+    /** Motivo del error que da el backend (`detail`), o un texto general. */
+    fun errorText(r: Response<*>): String = try {
+        Gson().fromJson(r.errorBody()?.string(), DetailResponse::class.java)?.detail
+    } catch (_: Exception) { null } ?: getString(R.string.error_action)
 
     private fun reload() {
         when (tab) {
@@ -427,6 +452,13 @@ class MainActivity : AppCompatActivity() {
 
     // Texto de estado vacío / error de la pestaña actual
     private fun render() {
+        val ownScreen = tab == AGENDA || tab == AGENT
+        binding.screen.visibility = if (ownScreen) View.VISIBLE else View.GONE
+        binding.swipeRefresh.visibility = if (ownScreen) View.GONE else View.VISIBLE
+        if (ownScreen) {
+            binding.tvEmptyState.visibility = View.GONE
+            return
+        }
         val isDash = tab == DASHBOARD
         binding.scrollDashboard.visibility = if (isDash) View.VISIBLE else View.GONE
         binding.rvItems.visibility = if (isDash) View.GONE else View.VISIBLE
@@ -503,10 +535,7 @@ class MainActivity : AppCompatActivity() {
                     } else if (r.code() == 404) {
                         b.tilCurrent.error = getString(R.string.password_not_available)
                     } else {
-                        val detail = try {
-                            Gson().fromJson(r.errorBody()?.string(), DetailResponse::class.java)?.detail
-                        } catch (_: Exception) { null }
-                        b.tilCurrent.error = detail ?: getString(R.string.password_error)
+                        b.tilCurrent.error = errorText(r)
                     }
                 } catch (e: CancellationException) {
                     throw e

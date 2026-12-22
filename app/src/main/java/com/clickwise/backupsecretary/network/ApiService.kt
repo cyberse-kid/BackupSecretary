@@ -37,6 +37,44 @@ interface ApiService {
         @Query("days") days: Int = 30
     ): Response<Dashboard>
 
+    @GET("api/agent/activity/")
+    suspend fun getAgentActivity(
+        @Header("Authorization") token: String,
+        @Query("days") days: Int,
+        @Query("kind") kind: String
+    ): Response<AgentActivity>
+
+    @GET("api/appointments/")
+    suspend fun getAppointments(
+        @Header("Authorization") token: String,
+        @Query("from") from: String,
+        @Query("to") to: String
+    ): Response<AppointmentListResponse>
+
+    @POST("api/appointments/")
+    suspend fun createAppointment(
+        @Header("Authorization") token: String,
+        @Body request: NewAppointment
+    ): Response<Appointment>
+
+    @PATCH("api/appointments/{id}/")
+    suspend fun updateAppointment(
+        @Header("Authorization") token: String,
+        @Path("id") id: String,
+        @Body request: AppointmentChange
+    ): Response<Appointment>
+
+    @GET("api/appointments/settings/")
+    suspend fun getAgendaSettings(
+        @Header("Authorization") token: String
+    ): Response<AgendaSettings>
+
+    @PUT("api/appointments/settings/")
+    suspend fun saveAgendaSettings(
+        @Header("Authorization") token: String,
+        @Body request: AgendaSettings
+    ): Response<AgendaSettings>
+
     @GET("api/leads/")
     suspend fun getLeads(
         @Header("Authorization") token: String,
