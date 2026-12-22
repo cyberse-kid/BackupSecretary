@@ -35,8 +35,8 @@ fun utcToChile(iso: String): String = LocalDateTime.parse(iso.take(19))
 
 /** Detalle de una acción del agente: "motivo: precios · fecha: 2026-12-24". Omite lo vacío. */
 fun describeArgs(args: Map<String, Any?>) = args
-    .filterValues { it != null && it != "" }
-    .map { (k, v) -> "${k.replace('_', ' ')}: ${if (v is Double && v % 1.0 == 0.0) v.toLong() else v}" }
+    .filter { (k, v) -> k != "completo" && v != null && v != "" }
+    .map { (k, v) -> "${if (k == "interes") "interés" else k.replace('_', ' ')}: ${if (v is Double && v % 1.0 == 0.0) v.toLong() else v}" }
     .joinToString(" · ")
 
 fun actionLabel(kind: String) = when (kind) {

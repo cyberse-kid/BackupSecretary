@@ -179,5 +179,8 @@ data class AgendaSettings(
     val start: String,
     val end: String,
     val duration: Int,
-    val reminder_minutes: Int
+    val reminder_minutes: Int,
+    // Nulos si el backend es anterior a estos campos; Gson no los envía
+    val holidays_off: Boolean? = null,
+    val blocked_dates: List<String>? = null
 )

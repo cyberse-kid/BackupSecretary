@@ -34,6 +34,11 @@
             </intent-filter>
         </activity>
 
+        <!-- Ícono de los avisos que Android muestra con la app cerrada -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+
         <service
             android:name=".service.FCMService"
             android:exported="false">

@@ -84,6 +84,9 @@
     <string name="to_fmt">Hasta %1$s</string>
     <string name="duration_minutes">Duración de cada cita (minutos)</string>
     <string name="reminder_minutes">Avisar antes (minutos)</string>
+    <string name="holidays_off">No atender feriados</string>
+    <string name="block_day">Bloquear un día (vacaciones, libre)</string>
+    <string name="unblock_fmt">Desbloquear %1$s</string>
     <string-array name="week_days">
         <item>Lun</item><item>Mar</item><item>Mié</item><item>Jue</item><item>Vie</item><item>Sáb</item><item>Dom</item>
     </string-array>

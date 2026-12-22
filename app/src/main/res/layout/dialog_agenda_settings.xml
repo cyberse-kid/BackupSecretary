@@ -13,5 +13,10 @@
         <com.google.android.material.textfield.TextInputLayout style="@style/Widget.App.TextInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:hint="@string/reminder_minutes">
             <com.google.android.material.textfield.TextInputEditText android:id="@+id/etReminder" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="300"/>
         </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.switchmaterial.SwitchMaterial android:id="@+id/swHolidays" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/holidays_off"/>
+        <LinearLayout android:id="@+id/groupBlocked" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <com.google.android.material.button.MaterialButton android:id="@+id/btnBlock" style="@style/Widget.App.Button.Outlined" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/block_day"/>
+            <com.google.android.material.chip.ChipGroup android:id="@+id/chipsBlocked" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+        </LinearLayout>
     </LinearLayout>
 </ScrollView>

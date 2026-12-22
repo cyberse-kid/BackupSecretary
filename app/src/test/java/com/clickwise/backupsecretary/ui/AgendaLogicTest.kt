@@ -22,6 +22,7 @@ class AgendaLogicTest {
 
     @Test
     fun detalleSoloConDatosConValor() {
+        assertEquals("interés: tortas", describeArgs(mapOf("interes" to "tortas", "completo" to true)))
         assertEquals("tipo pagina: tienda · monto: 60", describeArgs(mapOf("tipo_pagina" to "tienda", "x" to "", "y" to null, "monto" to 60.0)))
     }
 }

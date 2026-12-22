@@ -22,6 +22,7 @@ import com.clickwise.backupsecretary.model.Appointment
 import com.clickwise.backupsecretary.model.AppointmentChange
 import com.clickwise.backupsecretary.model.NewAppointment
 import com.clickwise.backupsecretary.network.RetrofitClient
+import com.google.android.material.chip.Chip
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.CancellationException
@@ -200,11 +201,13 @@ class AgendaFragment : Fragment(R.layout.fragment_agenda) {
         TimePickerDialog(requireContext(), { _, h, m -> done(String.format(Locale.ROOT, "%02d:%02d", h, m)) }, t.hour, t.minute, true).show()
     }
 
-    private fun pickDateTime(date: LocalDate, time: String, done: (LocalDate, String) -> Unit) {
-        DatePickerDialog(requireContext(), { _, y, m, d ->
-            pickTime(time) { done(LocalDate.of(y, m + 1, d), it) }
-        }, date.year, date.monthValue - 1, date.dayOfMonth).show()
+    private fun pickDate(date: LocalDate, done: (LocalDate) -> Unit) {
+        DatePickerDialog(requireContext(), { _, y, m, d -> done(LocalDate.of(y, m + 1, d)) },
+            date.year, date.monthValue - 1, date.dayOfMonth).show()
     }
+
+    private fun pickDateTime(date: LocalDate, time: String, done: (LocalDate, String) -> Unit) =
+        pickDate(date) { d -> pickTime(time) { done(d, it) } }
 
     /** Diálogo que no se cierra hasta que [onSave] termine bien. */
     private fun formDialog(titleRes: Int, view: View, onSave: suspend () -> Boolean) {
@@ -272,12 +275,30 @@ class AgendaFragment : Fragment(R.layout.fragment_agenda) {
         b.btnEnd.setOnClickListener { pickTime(end) { end = it; labels() } }
         b.etDuration.setText(s.duration.toString())
         b.etReminder.setText(s.reminder_minutes.toString())
+        b.swHolidays.visibility = if (s.holidays_off == null) View.GONE else View.VISIBLE
+        b.swHolidays.isChecked = s.holidays_off == true
+        b.groupBlocked.visibility = if (s.blocked_dates == null) View.GONE else View.VISIBLE
+        val blocked = s.blocked_dates.orEmpty().toSortedSet()
+        fun chips() {
+            b.chipsBlocked.removeAllViews()
+            blocked.forEach { d ->
+                b.chipsBlocked.addView(Chip(requireContext()).apply {
+                    text = dayTitle(LocalDate.parse(d))
+                    isCloseIconVisible = true
+                    closeIconContentDescription = getString(R.string.unblock_fmt, text)
+                    setOnCloseIconClickListener { blocked.remove(d); chips() }
+                })
+            }
+        }
+        chips()
+        b.btnBlock.setOnClickListener { pickDate(chileToday()) { blocked.add(it.toString()); chips() } }
         formDialog(R.string.agenda_hours, b.root) {
             call({
                 RetrofitClient.api.saveAgendaSettings(it, AgendaSettings(
                     b.swEnabled.isChecked, boxes.indices.filter { i -> boxes[i].isChecked }.map { i -> i + 1 },
                     start, end, b.etDuration.text.toString().toIntOrNull() ?: 0,
-                    b.etReminder.text.toString().toIntOrNull() ?: 0
+                    b.etReminder.text.toString().toIntOrNull() ?: 0,
+                    s.holidays_off?.let { b.swHolidays.isChecked }, s.blocked_dates?.let { blocked.toList() }
                 ))
             }) { view?.let { v -> Snackbar.make(v, R.string.hours_saved, Snackbar.LENGTH_SHORT).show() } }
         }
