@@ -19,5 +19,4 @@
     <color name="status_ok">#4ADE80</color>
     <color name="status_warn">#FBBF24</color>
     <color name="status_error">#F87171</color>
-    <color name="status_unknown">#8296BD</color>
 </resources>

@@ -58,7 +58,7 @@ object RetrofitClient {
     private val tokenAuthenticator = object : Authenticator {
         @Synchronized
         override fun authenticate(route: Route?, response: Response): Request? {
-            val sent = response.request.header("Authorization") ?: return null // login/refresh/health
+            val sent = response.request.header("Authorization") ?: return null // login/refresh
             if (response.priorResponse != null) return null // ya se reintentó
 
             return runBlocking {

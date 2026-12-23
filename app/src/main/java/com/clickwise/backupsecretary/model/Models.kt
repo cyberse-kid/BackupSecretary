@@ -20,13 +20,6 @@ data class RefreshResponse(
     val refresh: String? = null
 )
 
-// GET api/health/ (público; 503 con status "error" si falla una base)
-data class Health(
-    val status: String,
-    val postgres: String,
-    val mongo: String
-)
-
 // bot_response no viene en la lista (el backend lo excluye); el resto son campos de Mongo
 data class Lead(
     val _id: String,

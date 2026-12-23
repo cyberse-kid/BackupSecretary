@@ -7,11 +7,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.clickwise.backupsecretary.databinding.ActivityLoginBinding
 import com.clickwise.backupsecretary.model.LoginRequest
-import com.clickwise.backupsecretary.model.DeviceTokenRequest
 import com.clickwise.backupsecretary.network.RetrofitClient
 import com.clickwise.backupsecretary.util.TokenManager
-import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 class LoginActivity : AppCompatActivity() {
 
@@ -59,31 +58,17 @@ class LoginActivity : AppCompatActivity() {
                         body.access,
                         body.refresh
                     )
-                    registerFCMToken(body.access)
                     goToMain()
                 } else {
                     showError("Usuario o contraseña incorrectos")
                 }
 
+            } catch (e: IOException) {
+                showError("No se pudo conectar. Revisa tu internet e intenta de nuevo.")
             } catch (e: Exception) {
-                showError("Error de conexión: ${e.message}")
+                showError("No se pudo iniciar sesión. Intenta de nuevo.")
             } finally {
                 showLoading(false)
-            }
-        }
-    }
-
-    private fun registerFCMToken(accessToken: String) {
-        FirebaseMessaging.getInstance().token.addOnSuccessListener { fcmToken ->
-            lifecycleScope.launch {
-                try {
-                    RetrofitClient.api.registerDevice(
-                        token = TokenManager.bearerToken(accessToken),
-                        request = DeviceTokenRequest(fcmToken)
-                    )
-                } catch (e: Exception) {
-                    // No es crítico
-                }
             }
         }
     }

@@ -25,71 +25,42 @@
             app:titleMarginStart="12dp"
             app:titleTextColor="@color/text_primary" />
 
-        <!-- Tarjeta: estado del backend -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:layout_marginHorizontal="16dp"
-            android:padding="16dp"
-            android:background="@drawable/bg_card">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/backend_status"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp" />
+            android:clipToPadding="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:layout_marginTop="6dp"
-                android:orientation="horizontal">
-
-                <View
-                    android:id="@+id/viewHealthDot"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
-                    android:background="@drawable/bg_dot"
-                    android:backgroundTint="@color/status_unknown" />
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/tvHealthStatus"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/tvGreeting"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:text="@string/health_checking"
                     android:textColor="@color/text_primary"
-                    android:textSize="18sp"
+                    android:textSize="24sp"
                     android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvToday"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="14sp" />
             </LinearLayout>
 
-            <TextView
-                android:id="@+id/tvPostgres"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvMongo"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="@color/text_primary"
-                android:textSize="13sp" />
-
-            <TextView
-                android:id="@+id/tvLastCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/never_checked"
-                android:textColor="@color/text_secondary"
-                android:textSize="11sp" />
+            <com.clickwise.backupsecretary.ui.BitView
+                android:layout_width="84dp"
+                android:layout_height="84dp"
+                android:layout_marginStart="12dp" />
         </LinearLayout>
 
         <com.google.android.material.tabs.TabLayout

@@ -28,9 +28,6 @@ interface ApiService {
         @Body request: ChangePasswordRequest
     ): Response<DetailResponse>
 
-    @GET("api/health/")
-    suspend fun getHealth(): Response<Health>
-
     @GET("api/dashboard/")
     suspend fun getDashboard(
         @Header("Authorization") token: String,

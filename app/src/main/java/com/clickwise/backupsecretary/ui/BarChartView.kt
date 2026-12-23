@@ -57,7 +57,9 @@ class BarChartView @JvmOverloads constructor(
             bar(canvas, x0, barW, bottom, chartH * p.messages / max, radius, msgPaint)
             bar(canvas, x0 + barW, barW, bottom, chartH * p.leads / max, radius, leadPaint)
             if (i % step == 0) {
-                canvas.drawText(dateLabel(p.date), i * slot + slot / 2f, height - 4 * dp, textPaint)
+                val label = dateLabel(p.date)
+                val half = textPaint.measureText(label) / 2 // que la primera y la última fecha no salgan cortadas
+                canvas.drawText(label, (i * slot + slot / 2f).coerceIn(half, maxOf(half, width - half)), height - 4 * dp, textPaint)
             }
         }
     }

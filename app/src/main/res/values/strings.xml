@@ -15,18 +15,8 @@
     <string name="password_not_available">Función no disponible aún en el servidor</string>
     <string name="logout">Cerrar sesión</string>
 
-    <string name="backend_status">Estado del backend</string>
+    <string name="bit_description">Bit, la mascota. Tócalo para que juegue</string>
     <string name="health_checking">Revisando…</string>
-    <string name="health_ok">Funcionando</string>
-    <string name="health_problems">Con problemas</string>
-    <string name="health_no_response">Sin respuesta</string>
-    <string name="postgres_fmt">Postgres: %1$s</string>
-    <string name="mongo_fmt">MongoDB: %1$s</string>
-    <string name="db_ok">ok</string>
-    <string name="db_error">error</string>
-    <string name="db_unknown">sin datos</string>
-    <string name="last_check_fmt">Último chequeo: %1$s</string>
-    <string name="never_checked">Último chequeo: —</string>
 
     <string name="tab_dashboard">Dashboard</string>
     <string name="dashboard_unavailable">Dashboard no disponible</string>

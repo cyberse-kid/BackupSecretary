@@ -3,11 +3,14 @@ package com.clickwise.backupsecretary
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.content.res.ColorStateList
+import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
+import android.util.Log
+import android.view.GestureDetector
 import android.view.Menu
 import android.view.MenuItem
+import android.view.MotionEvent
 import android.view.View
 import android.widget.GridLayout
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,15 +29,21 @@ import com.clickwise.backupsecretary.model.ChangePasswordRequest
 import com.clickwise.backupsecretary.model.Contact
 import com.clickwise.backupsecretary.model.DetailResponse
 import com.clickwise.backupsecretary.model.Dashboard
+import com.clickwise.backupsecretary.model.DeviceTokenRequest
 import com.clickwise.backupsecretary.model.Lead
 import com.clickwise.backupsecretary.model.LeadStatusRequest
 import com.clickwise.backupsecretary.network.RetrofitClient
 import com.clickwise.backupsecretary.ui.AgendaFragment
 import com.clickwise.backupsecretary.ui.AgentFragment
+import com.clickwise.backupsecretary.ui.CHILE
 import com.clickwise.backupsecretary.ui.ContactsAdapter
 import com.clickwise.backupsecretary.ui.LEAD_STATUSES
 import com.clickwise.backupsecretary.ui.LeadsAdapter
+import com.clickwise.backupsecretary.ui.chileToday
 import com.clickwise.backupsecretary.ui.contactControlRequest
+import com.clickwise.backupsecretary.ui.dayTitle
+import com.clickwise.backupsecretary.ui.greeting
+import com.clickwise.backupsecretary.ui.sessionClaims
 import com.clickwise.backupsecretary.ui.validatePasswordChange
 import com.google.gson.Gson
 import com.clickwise.backupsecretary.ui.conversionText
@@ -47,21 +56,19 @@ import com.clickwise.backupsecretary.util.TokenManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.tabs.TabLayout
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import retrofit2.Response
-import java.text.DateFormat
-import java.util.Date
+import java.time.LocalTime
+import kotlin.math.abs
 
 class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val PAGE_SIZE = 20
-        const val HEALTH_EVERY_MS = 30_000L
-        const val HEALTH_TIMEOUT_MS = 10_000L
         const val DASHBOARD = 0
         const val AGENDA = 1
         const val AGENT = 2
@@ -154,16 +161,41 @@ class MainActivity : AppCompatActivity() {
             notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        // Chequeo de salud al abrir y cada 30 s mientras la pantalla está visible
+        if (savedInstanceState == null) registerForPush()
+
+        // El saludo cambia con la hora mientras la pantalla está visible
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 while (true) {
-                    checkHealth()
-                    delay(HEALTH_EVERY_MS)
+                    showGreeting()
+                    delay(60_000)
                 }
             }
         }
         loadDashboard()
+    }
+
+    // ---------- Deslizar entre pestañas ----------
+
+    private val swipes by lazy {
+        GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onFling(e1: MotionEvent?, e2: MotionEvent, vx: Float, vy: Float): Boolean {
+                if (e1 == null) return false
+                val bar = Rect().also { binding.tabs.getGlobalVisibleRect(it) }
+                if (bar.contains(e1.x.toInt(), e1.y.toInt())) return false // la barra de pestañas se desplaza sola
+                val dx = e2.x - e1.x
+                if (abs(dx) < 64 * resources.displayMetrics.density || abs(dx) < 2 * abs(e2.y - e1.y)) return false
+                val next = binding.tabs.getTabAt(tab + if (dx < 0) 1 else -1) ?: return false
+                next.select()
+                return true
+            }
+        })
+    }
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        // Si fue un deslizamiento, lo que quedó bajo el dedo no debe recibir el toque
+        if (swipes.onTouchEvent(ev)) ev.action = MotionEvent.ACTION_CANCEL
+        return super.dispatchTouchEvent(ev)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -200,44 +232,29 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    // ---------- Estado del backend ----------
-
-    private suspend fun checkHealth() {
-        val response = withTimeoutOrNull(HEALTH_TIMEOUT_MS) {
-            try { RetrofitClient.api.getHealth() } catch (e: Exception) { null }
-        }
-        val ok = response?.isSuccessful == true
-        val health = response?.body()
-        binding.tvHealthStatus.setText(
-            when {
-                response == null -> R.string.health_no_response
-                ok -> R.string.health_ok
-                else -> R.string.health_problems
-            }
-        )
-        binding.viewHealthDot.backgroundTintList = ColorStateList.valueOf(
-            getColor(
-                when {
-                    response == null -> R.color.status_unknown
-                    ok -> R.color.status_ok
-                    else -> R.color.status_error
+    /** En cada apertura y no solo al entrar: así también se recupera un registro que falló. */
+    private fun registerForPush() {
+        FirebaseMessaging.getInstance().token.addOnSuccessListener { fcm ->
+            lifecycleScope.launch {
+                try {
+                    val r = RetrofitClient.api.registerDevice(bearer() ?: return@launch, DeviceTokenRequest(fcm))
+                    if (!r.isSuccessful) Log.w("Push", "Registro para avisos rechazado: ${r.code()}")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w("Push", "No se pudo registrar para avisos", e)
                 }
-            )
-        )
-        binding.tvPostgres.text = getString(R.string.postgres_fmt, dbLabel(health?.postgres))
-        binding.tvMongo.text = getString(R.string.mongo_fmt, dbLabel(health?.mongo))
-        binding.tvLastCheck.text = getString(
-            R.string.last_check_fmt, DateFormat.getTimeInstance().format(Date())
-        )
+            }
+        }
     }
 
-    private fun dbLabel(value: String?) = getString(
-        when {
-            value == null -> R.string.db_unknown
-            value == "ok" -> R.string.db_ok
-            else -> R.string.db_error
-        }
-    )
+    // ---------- Saludo ----------
+
+    private suspend fun showGreeting() {
+        val claims = sessionClaims(TokenManager.getAccessToken(applicationContext))
+        binding.tvGreeting.text = greeting(claims?.username.orEmpty(), LocalTime.now(CHILE).hour)
+        binding.tvToday.text = listOfNotNull(claims?.tenant_name?.ifBlank { null }, dayTitle(chileToday())).joinToString(" · ")
+    }
 
     // ---------- Dashboard ----------
 
