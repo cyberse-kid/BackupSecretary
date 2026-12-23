@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizontal: las dos partes van lado a lado y todo más bajo -->
+<resources>
+    <style name="SplitRow" parent="">
+        <item name="android:orientation">horizontal</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <style name="SplitPart" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+    </style>
+    <integer name="kpi_columns">3</integer>
+    <integer name="agent_columns">4</integer>
+    <dimen name="kpi_padding">8dp</dimen>
+    <dimen name="chart_height">110dp</dimen>
+    <dimen name="day_height">36dp</dimen>
+    <dimen name="day_padding">0dp</dimen>
+    <dimen name="split_gap">8dp</dimen>
+</resources>

@@ -3,6 +3,7 @@ package com.clickwise.backupsecretary
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.graphics.Rect
 import android.os.Build
 import android.os.Bundle
@@ -12,9 +13,12 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.GridLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -107,6 +111,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setSupportActionBar(binding.toolbar)
+        if (resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) compactHeader()
 
         binding.rvItems.layoutManager = LinearLayoutManager(this)
         binding.rvItems.adapter = leadsAdapter
@@ -246,6 +251,18 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** En horizontal hay poco alto: Bit, las pestañas y el menú comparten una sola fila. */
+    private fun compactHeader() {
+        supportActionBar?.setDisplayShowTitleEnabled(false)
+        binding.toolbar.logo = null
+        binding.greetingRow.visibility = View.GONE
+        binding.greetingRow.removeView(binding.bit)
+        (binding.tabs.parent as ViewGroup).removeView(binding.tabs)
+        val side = (44 * resources.displayMetrics.density).toInt()
+        binding.toolbar.addView(binding.bit, Toolbar.LayoutParams(side, side))
+        binding.toolbar.addView(binding.tabs, Toolbar.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     // ---------- Saludo ----------

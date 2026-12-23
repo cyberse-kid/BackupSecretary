@@ -7,7 +7,7 @@
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnAgent30" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_30"/>
                 <com.google.android.material.button.MaterialButton android:id="@+id/btnAgent90" style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/days_90"/>
             </com.google.android.material.button.MaterialButtonToggleGroup>
-            <GridLayout android:id="@+id/gridAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="2"/>
+            <GridLayout android:id="@+id/gridAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:columnCount="@integer/agent_columns"/>
             <TextView android:id="@+id/tvAgentState" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="@color/text_secondary" android:textSize="14sp" android:gravity="center" android:padding="24dp" android:text="@string/health_checking"/>
             <LinearLayout android:id="@+id/listAgent" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
         </LinearLayout>
