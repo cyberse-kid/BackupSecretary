@@ -42,6 +42,11 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        UpdateActivity.openIfNeeded(this)
+    }
+
     private fun doLogin(username: String, password: String) {
         showLoading(true)
 

@@ -4,6 +4,10 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+// Cada commit es una versión nueva: así la app sabe si hay una más reciente
+val commits = providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
+    .standardOutput.asText.get().trim().toInt()
+
 android {
     namespace = "com.clickwise.backupsecretary"
     compileSdk = 35
@@ -12,14 +16,16 @@ android {
         applicationId = "com.clickwise.backupsecretary"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = commits
+        versionName = "1.1.$commits"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            // La misma clave en el PC y en GitHub: se instala encima sin perder la sesión
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
         }
     }

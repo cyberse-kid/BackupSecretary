@@ -180,6 +180,11 @@ class MainActivity : AppCompatActivity() {
         loadDashboard()
     }
 
+    override fun onStart() {
+        super.onStart()
+        UpdateActivity.openIfNeeded(this)
+    }
+
     // ---------- Deslizar entre pestañas ----------
 
     private val swipes by lazy {

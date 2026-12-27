@@ -18,6 +18,15 @@
     <string name="bit_description">Bit, la mascota. Tócalo para que juegue</string>
     <string name="health_checking">Revisando…</string>
 
+    <string name="update_title">Hay una versión nueva</string>
+    <string name="update_downloading">Descargando… Tus datos no se borran.</string>
+    <string name="update_ready">Pulsa Actualizar en la ventana de Android.</string>
+    <string name="update_failed">No se pudo descargar. Revisa tu internet e intenta de nuevo.</string>
+    <string name="update_no_installer">No se pudo abrir el instalador de Android.</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_first_time">La primera vez, Android te pedirá permitir que BackupSecretary instale aplicaciones. Con Atrás sigues usando la versión actual.</string>
+
     <string name="tab_dashboard">Dashboard</string>
     <string name="dashboard_unavailable">Dashboard no disponible</string>
     <string name="days_7">7 días</string>
